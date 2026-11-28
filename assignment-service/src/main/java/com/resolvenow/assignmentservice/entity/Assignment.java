@@ -1,10 +1,13 @@
 package com.resolvenow.assignmentservice.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "assignments")
@@ -14,12 +17,20 @@ public class Assignment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long assignmentId;
 
+    @NotNull(message = "Complaint ID is required")
+    @Column(nullable = false)
     private Long complaintId;
 
+    @NotNull(message = "User ID is required")
+    @Column(nullable = false)
     private Long userId;
 
+    @NotBlank(message = "Assigned agent is required")
+    @Column(nullable = false, length = 50)
     private String assignedTo;
 
+    @NotBlank(message = "Department is required")
+    @Column(nullable = false, length = 50)
     private String department;
 
     public Assignment() {

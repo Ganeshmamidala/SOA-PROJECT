@@ -28,7 +28,7 @@ public class ComplaintController {
 
     // Create a new complaint
     @PostMapping
-    public ResponseEntity<?> createComplaint(@RequestBody Complaint complaint) {
+    public ResponseEntity<?> createComplaint(@jakarta.validation.Valid @RequestBody Complaint complaint) {
 
         System.out.println("========================================");
         System.out.println("CREATE COMPLAINT");

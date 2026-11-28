@@ -23,7 +23,7 @@ public class NotificationController {
 
     @PostMapping
     public ResponseEntity<Notification> createNotification(
-            @RequestBody Notification notification) {
+            @jakarta.validation.Valid @RequestBody Notification notification) {
 
         return ResponseEntity.ok(
                 notificationService.createNotification(notification)

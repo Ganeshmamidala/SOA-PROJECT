@@ -1,10 +1,13 @@
 package com.resolvenow.notificationservice.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "notifications")
@@ -14,12 +17,18 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long notificationId;
 
+    @NotNull(message = "User ID is required")
+    @Column(nullable = false)
     private Long userId;
 
+    @Column(name = "complaint_id")
     private Long complaintId;
 
+    @NotBlank(message = "Notification message is required")
+    @Column(nullable = false, length = 500)
     private String message;
 
+    @Column(nullable = false, length = 20)
     private String status;
 
     public Notification() {

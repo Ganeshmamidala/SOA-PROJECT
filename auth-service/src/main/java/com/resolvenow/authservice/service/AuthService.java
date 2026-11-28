@@ -2,6 +2,7 @@ package com.resolvenow.authservice.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.resolvenow.authservice.entity.User;
 import com.resolvenow.authservice.repository.UserRepository;
@@ -18,6 +19,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public User register(User user) {
 
         // Check whether username already exists

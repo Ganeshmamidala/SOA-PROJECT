@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.resolvenow.complaintservice.client.AssignmentClient;
 import com.resolvenow.complaintservice.client.NotificationClient;
@@ -33,6 +34,7 @@ public class ComplaintService {
     }
 
     // Create a new complaint with authenticated user ID
+    @Transactional
     public Complaint createComplaint(Complaint complaint, Long authenticatedUserId) {
         if (authenticatedUserId != null) {
             complaint.setUserId(authenticatedUserId);
@@ -41,6 +43,7 @@ public class ComplaintService {
     }
 
     // Create a new complaint
+    @Transactional
     public Complaint createComplaint(Complaint complaint) {
 
         complaint.setStatus("CREATED");
@@ -169,6 +172,7 @@ public class ComplaintService {
     }
 
     // Update complaint status
+    @Transactional
     public Complaint updateStatus(Long complaintId, String status) {
 
         if (!ComplaintStatus.isValid(status)) {
@@ -201,6 +205,7 @@ public class ComplaintService {
     }
 
     // Delete complaint
+    @Transactional
     public void deleteComplaint(Long complaintId) {
         if (!complaintRepository.existsById(complaintId)) {
             throw new RuntimeException("Complaint not found");

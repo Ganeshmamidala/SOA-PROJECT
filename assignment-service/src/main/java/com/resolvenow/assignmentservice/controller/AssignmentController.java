@@ -24,7 +24,7 @@ public class AssignmentController {
 
     // Create a new assignment
     @PostMapping
-    public ResponseEntity<?> createAssignment(@RequestBody Assignment assignment) {
+    public ResponseEntity<?> createAssignment(@jakarta.validation.Valid @RequestBody Assignment assignment) {
         UserPrincipal currentUser = SecurityUtils.getCurrentUser();
 
         if (currentUser != null && currentUser.isUser()) {

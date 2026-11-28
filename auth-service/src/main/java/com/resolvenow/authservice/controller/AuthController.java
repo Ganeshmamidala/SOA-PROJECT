@@ -24,7 +24,7 @@ public class AuthController {
     // =========================
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
+    public ResponseEntity<?> register(@jakarta.validation.Valid @RequestBody User user) {
 
         try {
 
