@@ -25,8 +25,7 @@ public class AssignmentService {
 
     public Assignment createAssignment(Assignment assignment) {
 
-        Assignment savedAssignment =
-                assignmentRepository.save(assignment);
+        Assignment savedAssignment = assignmentRepository.save(assignment);
 
         // Send notification to the actual complaint owner
         NotificationRequest notificationRequest =
@@ -41,7 +40,11 @@ public class AssignmentService {
                         "UNREAD"
                 );
 
-        notificationClient.createNotification(notificationRequest);
+        try {
+            notificationClient.createNotification(notificationRequest);
+        } catch (Exception e) {
+            System.err.println("Warning: failed to send notification for assignment: " + e.getMessage());
+        }
 
         return savedAssignment;
     }
@@ -51,10 +54,8 @@ public class AssignmentService {
     }
 
     public Assignment getAssignmentById(Long assignmentId) {
-
         return assignmentRepository.findById(assignmentId)
-                .orElseThrow(() ->
-                        new RuntimeException("Assignment not found"));
+                .orElseThrow(() -> new RuntimeException("Assignment not found"));
     }
 
     public List<Assignment> getAssignmentsByComplaint(Long complaintId) {
@@ -62,7 +63,14 @@ public class AssignmentService {
     }
 
     public List<Assignment> getAssignmentsByEmployee(String assignedTo) {
-        return assignmentRepository.findByAssignedTo(assignedTo);
+        if (assignedTo == null) {
+            return List.of();
+        }
+        List<Assignment> assignments = assignmentRepository.findByAssignedToIgnoreCase(assignedTo);
+        if (assignments.isEmpty()) {
+            assignments = assignmentRepository.findByAssignedTo(assignedTo);
+        }
+        return assignments;
     }
 
     public List<Assignment> getAssignmentsByDepartment(String department) {
@@ -70,11 +78,9 @@ public class AssignmentService {
     }
 
     public void deleteAssignment(Long assignmentId) {
-
         if (!assignmentRepository.existsById(assignmentId)) {
             throw new RuntimeException("Assignment not found");
         }
-
         assignmentRepository.deleteById(assignmentId);
     }
 }

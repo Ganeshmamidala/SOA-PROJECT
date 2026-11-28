@@ -2,6 +2,7 @@ package com.resolvenow.apigateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -15,69 +16,93 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
-
-        this.jwtAuthenticationFilter =
-                jwtAuthenticationFilter;
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
             .csrf(csrf -> csrf.disable())
-
+            .sessionManagement(session -> session.sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
-                // =========================
-                // PUBLIC
-                // =========================
-
+                // PUBLIC ENDPOINTS
                 .requestMatchers(
                         "/auth/login",
-                        "/auth/register"
+                        "/auth/register",
+                        "/error"
                 ).permitAll()
 
-                // =========================
-                // COMPLAINTS
-                // =========================
+                // COMPLAINT ENDPOINTS
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/complaints",
+                        "/complaints/**"
+                ).hasAnyRole("USER", "AGENT", "ADMIN")
 
                 .requestMatchers(
-                        org.springframework.http.HttpMethod.GET,
+                        HttpMethod.POST,
+                        "/complaints",
                         "/complaints/**"
                 ).hasAnyRole("USER", "ADMIN")
 
                 .requestMatchers(
-                        org.springframework.http.HttpMethod.POST,
-                        "/complaints"
-                ).hasAnyRole("USER", "ADMIN")
+                        HttpMethod.PUT,
+                        "/complaints/*/status"
+                ).hasAnyRole("AGENT", "ADMIN")
 
                 .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/complaints",
                         "/complaints/**"
                 ).hasRole("ADMIN")
 
-                // =========================
-                // ASSIGNMENTS
-                // =========================
+                // ASSIGNMENT ENDPOINTS
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/assignments",
+                        "/assignments/**"
+                ).hasAnyRole("AGENT", "ADMIN")
 
                 .requestMatchers(
+                        HttpMethod.POST,
+                        "/assignments",
                         "/assignments/**"
                 ).hasRole("ADMIN")
 
-                // =========================
-                // NOTIFICATIONS
-                // =========================
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/assignments",
+                        "/assignments/**"
+                ).hasRole("ADMIN")
+
+                // NOTIFICATION ENDPOINTS
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/notifications",
+                        "/notifications/**"
+                ).hasAnyRole("USER", "AGENT", "ADMIN")
 
                 .requestMatchers(
+                        HttpMethod.PUT,
+                        "/notifications/*/status"
+                ).hasAnyRole("USER", "AGENT", "ADMIN")
+
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/notifications",
                         "/notifications/**"
-                ).hasAnyRole("USER", "ADMIN")
+                ).hasAnyRole("USER", "AGENT", "ADMIN")
 
-                // =========================
-                // EVERYTHING ELSE
-                // =========================
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/notifications",
+                        "/notifications/**"
+                ).hasRole("ADMIN")
 
+                // ALL OTHER REQUESTS
                 .anyRequest().authenticated()
             )
 

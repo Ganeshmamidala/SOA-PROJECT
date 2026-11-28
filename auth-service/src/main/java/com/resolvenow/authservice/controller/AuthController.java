@@ -66,10 +66,11 @@ public class AuthController {
                         .body("Invalid username or password");
             }
 
-            // Generate JWT with username + role
+            // Generate JWT with username + role + userId
             String token = jwtUtil.generateToken(
                     user.getUsername(),
-                    user.getRole()
+                    user.getRole(),
+                    user.getId()
             );
 
             return ResponseEntity.ok(

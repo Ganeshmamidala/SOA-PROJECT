@@ -30,145 +30,85 @@ class NotificationServiceTest {
 
     @BeforeEach
     void setUp() {
-
         notification = new Notification();
-
         notification.setNotificationId(1L);
         notification.setUserId(101L);
         notification.setComplaintId(201L);
-        notification.setMessage(
-                "Your complaint has been assigned."
-        );
+        notification.setMessage("Your complaint has been assigned to Ravi.");
         notification.setStatus("UNREAD");
     }
 
     @Test
     void createNotification_ShouldSaveNotification() {
+        when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
 
-        when(notificationRepository.save(any(Notification.class)))
-                .thenReturn(notification);
-
-        Notification result =
-                notificationService.createNotification(notification);
+        Notification result = notificationService.createNotification(notification);
 
         assertNotNull(result);
-
-        assertEquals(
-                1L,
-                result.getNotificationId()
-        );
-
-        assertEquals(
-                101L,
-                result.getUserId()
-        );
-
-        assertEquals(
-                "UNREAD",
-                result.getStatus()
-        );
-
-        verify(
-                notificationRepository,
-                times(1)
-        ).save(any(Notification.class));
+        assertEquals(1L, result.getNotificationId());
+        assertEquals(101L, result.getUserId());
+        assertEquals("UNREAD", result.getStatus());
+        verify(notificationRepository, times(1)).save(any(Notification.class));
     }
 
     @Test
     void getNotificationById_ShouldReturnNotification() {
+        when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
 
-        when(notificationRepository.findById(1L))
-                .thenReturn(Optional.of(notification));
-
-        Notification result =
-                notificationService.getNotificationById(1L);
+        Notification result = notificationService.getNotificationById(1L);
 
         assertNotNull(result);
-
-        assertEquals(
-                1L,
-                result.getNotificationId()
-        );
-
-        assertEquals(
-                101L,
-                result.getUserId()
-        );
+        assertEquals(1L, result.getNotificationId());
+        assertEquals(101L, result.getUserId());
     }
 
     @Test
     void getNotificationById_ShouldThrowException_WhenNotFound() {
+        when(notificationRepository.findById(999L)).thenReturn(Optional.empty());
 
-        when(notificationRepository.findById(999L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> notificationService.getNotificationById(999L)
-        );
+        assertThrows(RuntimeException.class, () -> notificationService.getNotificationById(999L));
     }
 
     @Test
     void getNotificationsByUser_ShouldReturnNotifications() {
+        when(notificationRepository.findByUserId(101L)).thenReturn(List.of(notification));
 
-        when(notificationRepository.findByUserId(101L))
-                .thenReturn(List.of(notification));
-
-        List<Notification> result =
-                notificationService.getNotificationsByUser(101L);
+        List<Notification> result = notificationService.getNotificationsByUser(101L);
 
         assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(101L, result.get(0).getUserId());
+    }
 
-        assertEquals(
-                1,
-                result.size()
-        );
+    @Test
+    void getNotificationsForAgent_ShouldReturnMatchingNotifications() {
+        when(notificationRepository.findByMessageContainingIgnoreCase("ravi")).thenReturn(List.of(notification));
 
-        assertEquals(
-                101L,
-                result.get(0).getUserId()
-        );
+        List<Notification> result = notificationService.getNotificationsForAgent("ravi");
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).getNotificationId());
     }
 
     @Test
     void updateStatus_ShouldUpdateStatus() {
+        when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
+        when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
 
-        when(notificationRepository.findById(1L))
-                .thenReturn(Optional.of(notification));
-
-        when(notificationRepository.save(any(Notification.class)))
-                .thenReturn(notification);
-
-        Notification result =
-                notificationService.updateStatus(
-                        1L,
-                        "READ"
-                );
+        Notification result = notificationService.updateStatus(1L, "READ");
 
         assertNotNull(result);
-
-        assertEquals(
-                "READ",
-                result.getStatus()
-        );
-
-        verify(
-                notificationRepository,
-                times(1)
-        ).save(any(Notification.class));
+        assertEquals("READ", result.getStatus());
+        verify(notificationRepository, times(1)).save(any(Notification.class));
     }
 
     @Test
     void deleteNotification_ShouldDeleteExistingNotification() {
-
-        when(notificationRepository.existsById(1L))
-                .thenReturn(true);
+        when(notificationRepository.existsById(1L)).thenReturn(true);
 
         notificationService.deleteNotification(1L);
 
-        verify(
-                notificationRepository,
-                times(1)
-        ).deleteById(1L);
+        verify(notificationRepository, times(1)).deleteById(1L);
     }
 }

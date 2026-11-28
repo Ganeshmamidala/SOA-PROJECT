@@ -33,10 +33,8 @@ public class AuthService {
         // Encrypt the password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        // Default role
-        if (user.getRole() == null || user.getRole().isBlank()) {
-            user.setRole("USER");
-        }
+        // Public registration always creates USER accounts
+        user.setRole("USER");
 
         return userRepository.save(user);
     }
@@ -45,8 +43,8 @@ public class AuthService {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
+
     public boolean passwordMatches(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
     }
-    
 }

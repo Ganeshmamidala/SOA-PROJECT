@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,6 @@ class AssignmentServiceTest {
     @BeforeEach
     void setUp() {
         assignment = new Assignment();
-
         assignment.setAssignmentId(1L);
         assignment.setComplaintId(101L);
         assignment.setUserId(201L);
@@ -44,33 +44,24 @@ class AssignmentServiceTest {
 
     @Test
     void createAssignment_ShouldSaveAssignmentAndSendNotification() {
+        when(assignmentRepository.save(any(Assignment.class))).thenReturn(assignment);
 
-        when(assignmentRepository.save(any(Assignment.class)))
-                .thenReturn(assignment);
-
-        Assignment result =
-                assignmentService.createAssignment(assignment);
+        Assignment result = assignmentService.createAssignment(assignment);
 
         assertNotNull(result);
         assertEquals(1L, result.getAssignmentId());
         assertEquals("Ravi", result.getAssignedTo());
         assertEquals("Network", result.getDepartment());
 
-        verify(assignmentRepository, times(1))
-                .save(any(Assignment.class));
-
-        verify(notificationClient, times(1))
-                .createNotification(any());
+        verify(assignmentRepository, times(1)).save(any(Assignment.class));
+        verify(notificationClient, times(1)).createNotification(any());
     }
 
     @Test
     void getAssignmentById_ShouldReturnAssignment() {
+        when(assignmentRepository.findById(1L)).thenReturn(Optional.of(assignment));
 
-        when(assignmentRepository.findById(1L))
-                .thenReturn(Optional.of(assignment));
-
-        Assignment result =
-                assignmentService.getAssignmentById(1L);
+        Assignment result = assignmentService.getAssignmentById(1L);
 
         assertNotNull(result);
         assertEquals(1L, result.getAssignmentId());
@@ -80,54 +71,47 @@ class AssignmentServiceTest {
 
     @Test
     void getAssignmentById_ShouldThrowException_WhenNotFound() {
+        when(assignmentRepository.findById(999L)).thenReturn(Optional.empty());
 
-        when(assignmentRepository.findById(999L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> assignmentService.getAssignmentById(999L)
-        );
+        assertThrows(RuntimeException.class, () -> assignmentService.getAssignmentById(999L));
     }
 
     @Test
     void deleteAssignment_ShouldDeleteExistingAssignment() {
-
-        when(assignmentRepository.existsById(1L))
-                .thenReturn(true);
+        when(assignmentRepository.existsById(1L)).thenReturn(true);
 
         assignmentService.deleteAssignment(1L);
 
-        verify(assignmentRepository, times(1))
-                .deleteById(1L);
+        verify(assignmentRepository, times(1)).deleteById(1L);
     }
 
     @Test
     void deleteAssignment_ShouldThrowException_WhenNotFound() {
+        when(assignmentRepository.existsById(999L)).thenReturn(false);
 
-        when(assignmentRepository.existsById(999L))
-                .thenReturn(false);
-
-        assertThrows(
-                RuntimeException.class,
-                () -> assignmentService.deleteAssignment(999L)
-        );
-
-        verify(assignmentRepository, never())
-                .deleteById(999L);
+        assertThrows(RuntimeException.class, () -> assignmentService.deleteAssignment(999L));
+        verify(assignmentRepository, never()).deleteById(999L);
     }
 
     @Test
     void getAssignmentsByComplaint_ShouldReturnAssignments() {
+        when(assignmentRepository.findByComplaintId(101L)).thenReturn(java.util.List.of(assignment));
 
-        when(assignmentRepository.findByComplaintId(101L))
-                .thenReturn(java.util.List.of(assignment));
-
-        var result =
-                assignmentService.getAssignmentsByComplaint(101L);
+        var result = assignmentService.getAssignmentsByComplaint(101L);
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(101L, result.get(0).getComplaintId());
+    }
+
+    @Test
+    void getAssignmentsByEmployee_ShouldMatchCaseInsensitively() {
+        when(assignmentRepository.findByAssignedToIgnoreCase("ravi")).thenReturn(List.of(assignment));
+
+        List<Assignment> result = assignmentService.getAssignmentsByEmployee("ravi");
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("Ravi", result.get(0).getAssignedTo());
     }
 }

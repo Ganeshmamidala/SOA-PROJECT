@@ -43,6 +43,13 @@ public class NotificationService {
         return notificationRepository.findByUserId(userId);
     }
 
+    public List<Notification> getNotificationsForAgent(String agentUsername) {
+        if (agentUsername == null || agentUsername.isBlank()) {
+            return List.of();
+        }
+        return notificationRepository.findByMessageContainingIgnoreCase(agentUsername);
+    }
+
     public List<Notification> getNotificationsByComplaint(Long complaintId) {
         return notificationRepository.findByComplaintId(complaintId);
     }

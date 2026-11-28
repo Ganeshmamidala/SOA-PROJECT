@@ -1,74 +1,139 @@
-#updated version 3
 services:
-
   eureka-server:
     build: ./eureka-server
     container_name: eureka-server
+    restart: unless-stopped
     ports:
       - "8761:8761"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   postgres:
     image: postgres:16
     container_name: resolvenow-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
-      POSTGRES_DB: auth_db
+      POSTGRES_DB: resolvenow_db
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d resolvenow_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   auth-service:
     build: ./auth-service
     container_name: auth-service
+    restart: unless-stopped
     ports:
       - "8081:8081"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
     depends_on:
-      - eureka-server
-      - postgres
+      eureka-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
 
   notification-service:
     build: ./notification-service
     container_name: notification-service
+    restart: unless-stopped
     ports:
       - "8084:8084"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
     depends_on:
-      - eureka-server
-      - postgres
+      eureka-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
 
   assignment-service:
     build: ./assignment-service
     container_name: assignment-service
+    restart: unless-stopped
     ports:
       - "8083:8083"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
     depends_on:
-      - eureka-server
-      - postgres
-      - notification-service
+      eureka-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
 
   complaint-service:
     build: ./complaint-service
-    expose:
-      - "8082"
+    container_name: complaint-service
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
     depends_on:
-      - eureka-server
-      - postgres
-      - assignment-service
-      - notification-service
+      eureka-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      assignment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+
+  complaint-service-2:
+    build: ./complaint-service
+    container_name: complaint-service-2
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: 8085
+      EUREKA_INSTANCE_INSTANCE_ID: complaint-service-2
+      JWT_SECRET: ${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      assignment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
 
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
+    restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}
     depends_on:
-      - eureka-server
-      - auth-service
-      - complaint-service
-      - assignment-service
-      - notification-service
+      eureka-server:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      complaint-service:
+        condition: service_started
+      complaint-service-2:
+        condition: service_started
+      assignment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
 
 volumes:
   postgres-data:

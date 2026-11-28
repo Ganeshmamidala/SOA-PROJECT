@@ -5,6 +5,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
@@ -14,16 +15,26 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
-    private static final String SECRET_KEY =
-            "ResolveNowSuperSecretKeyForJwtAuthentication2026";
+    private static final String DEFAULT_SECRET =
+            "ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow";
 
     private final SecretKey key;
 
     public JwtUtil() {
+        this(resolveDefaultSecret());
+    }
 
-        this.key = Keys.hmacShaKeyFor(
-                SECRET_KEY.getBytes(StandardCharsets.UTF_8)
-        );
+    public JwtUtil(@Value("${jwt.secret:ResolveNowSuperSecretKeyForJwtAuthentication2026ResolveNow}") String secretKey) {
+        String effectiveSecret = (secretKey != null && !secretKey.isBlank()) ? secretKey : DEFAULT_SECRET;
+        this.key = Keys.hmacShaKeyFor(effectiveSecret.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String resolveDefaultSecret() {
+        String envSecret = System.getenv("JWT_SECRET");
+        if (envSecret != null && !envSecret.isBlank()) {
+            return envSecret;
+        }
+        return DEFAULT_SECRET;
     }
 
     // =========================
@@ -31,17 +42,10 @@ public class JwtUtil {
     // =========================
 
     public boolean validateToken(String token) {
-
         try {
-
             Claims claims = getClaims(token);
-
-            return !claims
-                    .getExpiration()
-                    .before(new Date());
-
+            return !claims.getExpiration().before(new Date());
         } catch (Exception e) {
-
             return false;
         }
     }
@@ -51,9 +55,7 @@ public class JwtUtil {
     // =========================
 
     public String extractUsername(String token) {
-
-        return getClaims(token)
-                .getSubject();
+        return getClaims(token).getSubject();
     }
 
     // =========================
@@ -61,9 +63,21 @@ public class JwtUtil {
     // =========================
 
     public String extractRole(String token) {
+        return getClaims(token).get("role", String.class);
+    }
 
-        return getClaims(token)
-                .get("role", String.class);
+    // =========================
+    // EXTRACT USER ID
+    // =========================
+
+    public Long extractUserId(String token) {
+        Object val = getClaims(token).get("userId");
+        if (val instanceof Number number) {
+            return number.longValue();
+        } else if (val != null) {
+            return Long.parseLong(val.toString());
+        }
+        return null;
     }
 
     // =========================
@@ -71,7 +85,6 @@ public class JwtUtil {
     // =========================
 
     private Claims getClaims(String token) {
-
         return Jwts.parser()
                 .verifyWith(key)
                 .build()

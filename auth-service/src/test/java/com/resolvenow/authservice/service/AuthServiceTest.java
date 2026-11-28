@@ -105,6 +105,28 @@ class AuthServiceTest {
     }
 
     @Test
+    void register_ShouldAlwaysForceUserRole_EvenIfAdminRoleRequested() {
+
+        user.setRole("ADMIN");
+
+        when(userRepository.findByUsername("testuser"))
+                .thenReturn(Optional.empty());
+
+        when(userRepository.findByEmail("test@example.com"))
+                .thenReturn(Optional.empty());
+
+        when(passwordEncoder.encode("password123"))
+                .thenReturn("encodedPassword");
+
+        when(userRepository.save(any(User.class)))
+                .thenReturn(user);
+
+        User result = authService.register(user);
+
+        assertEquals("USER", result.getRole());
+    }
+
+    @Test
     void register_ShouldThrowException_WhenUsernameExists() {
 
         when(userRepository.findByUsername("testuser"))
