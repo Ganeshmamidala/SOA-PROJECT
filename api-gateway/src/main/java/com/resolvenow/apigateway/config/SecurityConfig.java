@@ -30,6 +30,9 @@ public class SecurityConfig {
 
                 // PUBLIC ENDPOINTS
                 .requestMatchers(
+                        "/",
+                        "/health",
+                        "/favicon.ico",
                         "/auth/login",
                         "/auth/register",
                         "/error"

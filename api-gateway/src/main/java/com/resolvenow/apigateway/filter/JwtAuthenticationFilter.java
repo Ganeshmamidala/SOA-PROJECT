@@ -37,7 +37,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
 
         // Public endpoints
-        if (path.equals("/auth/login")
+        if (path.equals("/")
+                || path.equals("/health")
+                || path.equals("/favicon.ico")
+                || path.equals("/auth/login")
                 || path.equals("/auth/register")
                 || path.equals("/error")) {
 
