@@ -17,7 +17,7 @@ public class HomeController {
 
     @GetMapping(value = "/", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> root() {
-        String html = """
+        String template = """
             <!DOCTYPE html>
             <html lang="en">
             <head>
@@ -28,8 +28,8 @@ public class HomeController {
                     html, body {
                         margin: 0;
                         padding: 0;
-                        width: 100%;
-                        height: 100%;
+                        width: 100vw;
+                        height: 100vh;
                         overflow: hidden;
                         background: #ffffff;
                     }
@@ -42,10 +42,12 @@ public class HomeController {
                 </style>
             </head>
             <body>
-                <iframe src="%s" title="Spring Eureka Service Registry"></iframe>
+                <iframe src="EUREKA_URL_PLACEHOLDER" title="Spring Eureka Service Registry"></iframe>
             </body>
             </html>
-            """.formatted(eurekaDashboardUrl);
+            """;
+
+        String html = template.replace("EUREKA_URL_PLACEHOLDER", eurekaDashboardUrl);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.TEXT_HTML)
