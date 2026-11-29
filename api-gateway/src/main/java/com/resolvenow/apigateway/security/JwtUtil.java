@@ -38,6 +38,21 @@ public class JwtUtil {
     }
 
     // =========================
+    // GENERATE TOKEN (Fallback)
+    // =========================
+
+    public String generateToken(String username, String role, Long userId) {
+        return Jwts.builder()
+                .subject(username)
+                .claim("role", role)
+                .claim("userId", userId)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 86400000))
+                .signWith(key)
+                .compact();
+    }
+
+    // =========================
     // VALIDATE TOKEN
     // =========================
 
